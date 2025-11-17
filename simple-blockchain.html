@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Simple Blockchain</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f3f5f7;
+        margin: 0;
+        padding: 20px;
+      }
+
+      h1 {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      #blocks {
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+
+      .block {
+        border: 1px solid #999;
+        border-radius: 4px;
+        padding: 10px 15px;
+        margin-bottom: 15px;
+        background: white;
+      }
+
+      .block-title {
+        font-weight: bold;
+        margin-bottom: 5px;
+      }
+
+      #addBtn {
+        display: block;
+        margin: 20px auto;
+        padding: 6px 16px;
+        border: none;
+        border-radius: 3px;
+        background: #007bff;
+        color: white;
+        cursor: pointer;
+      }
+
+      #addBtn:hover {
+        background: #0056b3;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h1>Blockchain Simulator</h1>
+    <div id="blocks"></div>
+    <button id="addBtn">Add Block</button>
+
+    <script>
+      const chain = [];
+      const blocksDiv = document.getElementById("blocks");
+      const addBtn = document.getElementById("addBtn");
+
+      function makeHash(text) {
+        let sum = 0;
+        for (let i = 0; i < text.length; i++) {
+          sum += text.charCodeAt(i);
+        }
+        return "HASH-" + sum.toString(16).toUpperCase();
+      }
+
+      function addBlock(data) {
+        const index = chain.length + 1;
+        const prevHash =
+          chain.length === 0 ? "0000" : chain[chain.length - 1].hash;
+
+        const toHash = index + data + prevHash + Date.now();
+        const hash = makeHash(toHash);
+
+        const block = { index, data, prevHash, hash };
+        chain.push(block);
+        renderBlock(block);
+      }
+
+      function renderBlock(block) {
+        const div = document.createElement("div");
+        div.className = "block";
+        div.innerHTML = `
+        <div class="block-title">Block #${block.index}</div>
+        <div>Data: ${block.data}</div>
+        <div>Previous Hash: ${block.prevHash}</div>
+        <div>Hash: ${block.hash}</div>
+      `;
+        blocksDiv.appendChild(div);
+      }
+
+      // initial block
+      addBlock("Chain Academy");
+
+      // button handler
+      addBtn.addEventListener("click", function () {
+        const data = prompt("Enter block data:");
+        if (!data || data.trim() === "") return;
+        addBlock(data.trim());
+      });
+    </script>
+  </body>
+</html>
